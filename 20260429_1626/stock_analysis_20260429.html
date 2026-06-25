@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stock Analysis — 2026-04-29 20:30</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0e0e0e; color: #d0d0d0; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; padding: 24px; max-width: 1100px; margin: 0 auto; }
+    header { border-bottom: 1px solid #2a2a2a; padding-bottom: 20px; margin-bottom: 32px; }
+    header h1 { font-size: 1.8rem; color: #e8e8e8; margin-bottom: 6px; }
+    .meta { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+    .meta span { background: #1a1a1a; border: 1px solid #2a2a2a; padding: 3px 10px; border-radius: 4px; font-size: 0.82rem; color: #aaa; }
+    .note { margin-top: 10px; font-size: 0.82rem; color: #666; font-style: italic; }
+    h2 { font-size: 1.25rem; color: #e8e8e8; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h3 { font-size: 0.95rem; color: #bbb; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+    hr { border: none; border-top: 1px solid #1e1e1e; margin: 32px 0; }
+    .ticker { color: #7cb9f0; font-weight: 700; font-size: 1.3rem; }
+    .company { color: #aaa; font-weight: 400; font-size: 1rem; }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+    .tag-watch { background: #003020; color: #66bb6a; border: 1px solid #1a5c30; }
+    .tag-wait  { background: #2a1d00; color: #f0c040; border: 1px solid #5a3d00; }
+    .tag-risky { background: #2a1000; color: #ff9800; border: 1px solid #6b2800; }
+    .tag-avoid { background: #2a0000; color: #ff6b6b; border: 1px solid #6b0000; }
+    .action-watch { color: #66bb6a; font-weight: 600; }
+    .action-wait  { color: #f0c040; font-weight: 600; }
+    .action-risky { color: #ff9800; font-weight: 600; }
+    .action-avoid { color: #ff6b6b; font-weight: 600; }
+    .chart-img { display: block; width: 100%; max-width: 900px; border-radius: 6px; border: 1px solid #2a2a2a; margin: 12px 0; }
+    ul { list-style: disc; padding-left: 20px; }
+    ul li { margin-bottom: 4px; color: #c0c0c0; }
+    .entry-zone { color: #7cb9f0; font-weight: 600; }
+    .assessment { background: #141414; border: 1px solid #2a2a2a; border-left: 3px solid #444; border-radius: 6px; padding: 14px 16px; margin-top: 14px; }
+    .assessment h3 { margin-top: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { background: #1a1a1a; color: #aaa; text-align: left; padding: 8px 12px; border-bottom: 2px solid #2a2a2a; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.05em; }
+    td { padding: 9px 12px; border-bottom: 1px solid #1e1e1e; color: #c8c8c8; }
+    tr:hover td { background: #161616; }
+    td.entry-zone { color: #7cb9f0; }
+    .ticker-link { color: #7cb9f0; font-weight: 600; text-decoration: none; }
+    .ticker-link:hover { text-decoration: underline; }
+    .back-to-top { display: inline-flex; align-items: center; gap: 5px; margin: 6px 0 14px; padding: 4px 12px; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 4px; color: #777; font-size: 0.78rem; text-decoration: none; }
+    .back-to-top:hover { color: #aaa; border-color: #444; }
+    .port-summary { display: none; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .port-summary.unlocked { display: flex; }
+    .qty-cell { color: #555; font-style: italic; }
+    .qty-cell.unlocked { color: #c8c8c8; font-style: normal; }
+    .alloc-cell { color: #555; font-style: italic; }
+    .alloc-cell.unlocked { color: #888; font-style: normal; font-size: 0.85rem; }
+    .lock-inline { background: none; border: none; cursor: pointer; font-size: 0.9rem; color: #555; padding: 0 4px; line-height: 1; vertical-align: middle; }
+    .lock-inline:hover { color: #aaa; }
+    .lock-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; }
+    .lock-modal-overlay.active { display: flex; }
+    .lock-box { background: #141414; border: 1px solid #2a2a2a; border-radius: 8px; padding: 32px; max-width: 360px; width: 90%; }
+    .lock-box h2 { color: #e8e8e8; margin-bottom: 16px; text-align: center; font-size: 1.1rem; }
+    .lock-box input { width: 100%; padding: 10px 12px; background: #0e0e0e; border: 1px solid #2a2a2a; border-radius: 4px; color: #d0d0d0; font-size: 1rem; margin-bottom: 16px; }
+    .lock-box button { width: 100%; padding: 10px 12px; background: #7cb9f0; color: #000; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; }
+    .lock-box button:hover { background: #99ccff; }
+    .lock-error { color: #ff6b6b; font-size: 0.9rem; margin-top: -12px; margin-bottom: 12px; min-height: 20px; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #1e1e1e; color: #555; font-size: 0.8rem; text-align: center; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Stock Analysis Report</h1>
+  <div class="meta">
+    <span>Date: 2026-04-29</span>
+    <span>Time: 20:30</span>
+    <span>Timeframe: 1D</span>
+    <span>Tickers: AMD, AMZN, BE, DGRO, GLD, GOOG, HIMS, IREN, LLY, NVDA, SLV, SOFI, STX, TSLA, VEA, VWO, VXUS</span>
+  </div>
+  <p class="note">Analysis uses oscillators, Buy/Sell signal dots, and trendlines. Horizontal price lines and colored zones are excluded. Not financial advice.</p>
+</header>
+
+<!-- Per stock: (comment must immediately precede the section tag — used to generate the id) -->
+
+<div class="lock-modal-overlay" id="lockOverlay">
+  <div class="lock-box">
+    <h2>&#x1F512; Portfolio Access</h2>
+    <div class="lock-error" id="lockError"></div>
+    <input type="password" id="lockPassword" placeholder="Enter password" />
+    <button onclick="unlockPortfolio()">Unlock</button>
+  </div>
+</div>
+<section class="portfolio-assessment">
+  <h2>Portfolio Assessment <button class="lock-inline" id="lockToggle" title="Unlock Qty" onclick="openLockModal()">&#x1F512;</button></h2>
+  <div class="port-summary">
+    <div class="port-stat"><span class="stat-label">Balance</span><span class="stat-value">$390,187</span></div>
+    <div class="port-stat"><span class="stat-label">Cash</span><span class="stat-value">$224,304</span></div>
+    <div class="port-stat"><span class="stat-label">Cash %</span><span class="stat-value">0.0%</span></div>
+    <div class="port-stat"><span class="stat-label">Invested</span><span class="stat-value">$165,883</span></div>
+    <div class="port-stat"><span class="stat-label">Positions</span><span class="stat-value">17</span></div>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Ticker</th><th>Qty</th><th>% Alloc</th><th>Chart Rating</th><th>Entry Zone</th><th>Action</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="ticker-link" href="#section-DGRO">DGRO</a></td>
+        <td class="qty-cell" data-qty="97.0">***</td>
+        <td class="alloc-cell" data-alloc="1.8%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$71.50–72.50</td>
+        <td class="rec-add">Hold. Given the current price is at the upper end of the entry zone and recent sell signals, it's advisable to hold the current position rather than increasing it. A pullback to the lower end of the entry zone or a clear bullish signal would be more appropriate for adding to the position.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-GLD">GLD</a></td>
+        <td class="qty-cell" data-qty="25.0">***</td>
+        <td class="alloc-cell" data-alloc="2.7%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$410–420</td>
+        <td class="rec-add">Given the current 'Sell' signals and bearish RSI crossover, and considering the existing 2.7% allocation, it is advisable to hold the current position and wait for clearer bullish signals before considering any further buying.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-VXUS">VXUS</a></td>
+        <td class="qty-cell" data-qty="150.0">***</td>
+        <td class="alloc-cell" data-alloc="3.1%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$78–80</td>
+        <td class="rec-add">Hold. Given the current allocation of 3.1% and the price being slightly above the identified entry zone, holding the current position is advisable. Monitor for a potential dip back into the 78-80 entry zone for a possible increase in allocation.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-BE">BE</a></td>
+        <td class="qty-cell" data-qty="15.0">***</td>
+        <td class="alloc-cell" data-alloc="1.1%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$200–220</td>
+        <td class="rec-add">Hold. Given the current allocation of 1.1% and the stock's strong upward momentum, holding the current position is advisable. Monitor for potential pullbacks or signs of overextension before considering any further action.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-GOOG">GOOG</a></td>
+        <td class="qty-cell" data-qty="50.0">***</td>
+        <td class="alloc-cell" data-alloc="4.5%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$340–350</td>
+        <td class="rec-add">Hold current position. Given the current price is within the entry zone and technical indicators are showing bullish signs, holding the existing 4.5% allocation is recommended. Monitor for potential overbought conditions and market shifts.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-HIMS">HIMS</a></td>
+        <td class="qty-cell" data-qty="100.0">***</td>
+        <td class="alloc-cell" data-alloc="0.7%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$20–25</td>
+        <td class="rec-add">Hold. Given the current price is above the entry zone and the bearish technical signals, it is advisable to hold the current position and wait for a more favorable entry point or a confirmed trend reversal before considering buying more.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-IREN">IREN</a></td>
+        <td class="qty-cell" data-qty="100.0">***</td>
+        <td class="alloc-cell" data-alloc="1.1%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$35–40</td>
+        <td class="rec-add">Given the current bearish technicals and the small portfolio allocation, consider holding the current position. A further decline towards the lower trendline could present a buying opportunity if fundamental analysis supports it, but caution is advised due to the prevailing trend.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-SOFI">SOFI</a></td>
+        <td class="qty-cell" data-qty="450.0">***</td>
+        <td class="alloc-cell" data-alloc="1.8%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$15.00–16.00</td>
+        <td class="rec-add">Given the current allocation of 1.8% and the bearish technical signals, it is advisable to hold the current position and monitor for signs of a trend reversal before considering any further purchases.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-TSLA">TSLA</a></td>
+        <td class="qty-cell" data-qty="20.0">***</td>
+        <td class="alloc-cell" data-alloc="1.9%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$360–375</td>
+        <td class="rec-add">Given the current portfolio allocation of 1.9% and the technical indicators suggesting potential downside, it is recommended to hold the current position. Monitor for a confirmed bullish reversal signal before considering any increase in allocation.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-AMZN">AMZN</a></td>
+        <td class="qty-cell" data-qty="0.0">***</td>
+        <td class="alloc-cell" data-alloc="0.0%">***</td>
+        <td><span class="tag tag-watch">NEAR ZONE</span></td>
+        <td class="entry-zone">$255–265</td>
+        <td class="rec-add">Given the current overbought conditions and the 0.0% allocation, it is advisable to wait for a more favorable entry point. Consider initiating a small position if the price pulls back to the lower end of the entry zone and the RSI shows signs of cooling off.</td>
+        <td>Watchlist — no position held</td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-AMD">AMD</a></td>
+        <td class="qty-cell" data-qty="40.0">***</td>
+        <td class="alloc-cell" data-alloc="3.5%">***</td>
+        <td><span class="tag tag-risky">HIGH RISK</span></td>
+        <td class="entry-zone">$260–280</td>
+        <td class="rec-reduce">With a 3.5% allocation already established, do not add at these levels. Recommend holding current shares but consider trimming a small portion (e.g., 0.5-1%) to lock in profits if price action stalls near $350.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-NVDA">NVDA</a></td>
+        <td class="qty-cell" data-qty="25.0">***</td>
+        <td class="alloc-cell" data-alloc="1.3%">***</td>
+        <td><span class="tag tag-risky">HIGH RISK</span></td>
+        <td class="entry-zone">$175–190</td>
+        <td class="rec-reduce">Hold the current 1.3% allocation. Avoid adding new capital at the current $209.25 price point due to overbought conditions. Maintain position to capture further upside but wait for a pullback to increase exposure.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-STX">STX</a></td>
+        <td class="qty-cell" data-qty="18.0">***</td>
+        <td class="alloc-cell" data-alloc="3.0%">***</td>
+        <td><span class="tag tag-risky">HIGH RISK</span></td>
+        <td class="entry-zone">$540–580</td>
+        <td class="rec-reduce">Hold current 3.0% allocation. Do not add more shares at these levels due to the extreme extension. Consider setting a trailing stop-loss to protect gains if a 'Sell' signal appears or RSI begins to trend downward.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-SLV">SLV</a></td>
+        <td class="qty-cell" data-qty="150.0">***</td>
+        <td class="alloc-cell" data-alloc="2.5%">***</td>
+        <td><span class="tag tag-avoid">NOT YET</span></td>
+        <td class="entry-zone">$52.00–60.00</td>
+        <td class="rec-exit">Hold the current 2.5% allocation. Do not increase the position yet, as technical indicators (RSI and price structure) have not confirmed a bottom or a reversal.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-VEA">VEA</a></td>
+        <td class="qty-cell" data-qty="148.0">***</td>
+        <td class="alloc-cell" data-alloc="2.5%">***</td>
+        <td><span class="tag tag-wait">WAIT</span></td>
+        <td class="entry-zone">$65–67</td>
+        <td class="rec-hold">Hold. Given the current allocation of 2.5% and the mixed technical signals, holding the current position is advisable. Waiting for a clearer buy signal or a dip closer to the lower end of the entry zone before considering any further action.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-VWO">VWO</a></td>
+        <td class="qty-cell" data-qty="700.0">***</td>
+        <td class="alloc-cell" data-alloc="10.4%">***</td>
+        <td><span class="tag tag-wait">WAIT</span></td>
+        <td class="entry-zone">$55–57</td>
+        <td class="rec-hold">Hold. Given the current RSI level and recent sell signals, it's prudent to wait for a potential pullback to a more favorable entry zone before considering increasing the allocation. The current 10.4% allocation is reasonable given the risk profile of emerging markets.</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="ticker-link" href="#section-LLY">LLY</a></td>
+        <td class="qty-cell" data-qty="0.0">***</td>
+        <td class="alloc-cell" data-alloc="0.0%">***</td>
+        <td><span class="tag tag-wait">WAIT</span></td>
+        <td class="entry-zone">$800–825</td>
+        <td class="rec-hold">Hold. Given the current 0.0% allocation and the bearish technical signals, it is advisable to wait for a clearer buy signal or a confirmed bounce from a support level before considering an entry.</td>
+        <td>Watchlist — no position held</td>
+      </tr></tbody>
+  </table>
+  <div class="port-notes">
+    <h3>Key Risks</h3>
+    <ul></ul>
+    <h3>Action Items</h3>
+    <ul></ul>
+  </div>
+</section>
+<hr />
+<!-- TICKER -->
+<section id="section-AMD">
+  <h2>
+    <span class="ticker">AMD</span>
+    <span class="company">Advanced Micro Devices, Inc. (~$337.11)</span>
+    <span class="tag tag-risky">HIGH RISK</span>
+  </h2>
+  <img class="chart-img" src="AMD_1D_20260429_1626_annotated.png" alt="AMD chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$337.11 | <strong>Entry Zone:</strong> <span class="entry-zone">$260–280</span></p>
+  <h3>Technicals</h3>
+  <ul><li>RSI is extremely overbought at 80.02, indicating a high probability of a near-term cooling period.</li><li>Price has entered a parabolic vertical ascent, moving significantly away from the primary ascending trendline channel.</li><li>The stock is currently trading at local highs (~$346) after a massive run-up from the $200 level in just two months.</li><li>While the trend is strongly bullish, the distance from moving averages and previous support suggests exhaustion risk.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>Strong sector momentum driven by AI hardware demand and data center growth.</li><li>AMD continues to gain market share, but current valuation multiples are likely stretched following this vertical move.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> Wait for a mean reversion pullback to the $280 support level or the upper boundary of the previous channel.</li>
+      <li><strong>Risk:</strong> Very high risk of a sharp 'blow-off top' correction given the vertical price action and extreme RSI levels.</li>
+      <li><strong>Action:</strong> <span class="action-risky">With a 3.5% allocation already established, do not add at these levels. Recommend holding current shares but consider trimming a small portion (e.g., 0.5-1%) to lock in profits if price action stalls near $350.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-AMZN">
+  <h2>
+    <span class="ticker">AMZN</span>
+    <span class="company">Amazon.com, Inc. (~$263.04)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="AMZN_1D_20260429_1626_annotated.png" alt="AMZN chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$263.04 | <strong>Entry Zone:</strong> <span class="entry-zone">$255–265</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI (purple line) is currently above 70, indicating overbought conditions, and is showing signs of a potential downward crossover with the orange signal line.</li><li>There are multiple 'Sell' signals visible on the chart, suggesting potential downward pressure.</li><li>The stock price has recently broken above a diagonal trendline, but is now approaching a resistance level around 265.</li><li>The overall trend structure shows a recent upward move after a period of consolidation.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>Amazon recently reported strong earnings, exceeding analyst expectations, which has contributed to the recent price surge.</li><li>Despite strong earnings, concerns about inflation and potential interest rate hikes could weigh on growth stocks like Amazon.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> A buy level would be considered if the price pulls back to the 255-260 range, especially if the RSI shows a bullish divergence or crosses back above 50.</li>
+      <li><strong>Risk:</strong> The primary risk is the current overbought RSI and the potential for a pullback. Additionally, broader market sentiment and macroeconomic factors could impact the stock.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Given the current overbought conditions and the 0.0% allocation, it is advisable to wait for a more favorable entry point. Consider initiating a small position if the price pulls back to the lower end of the entry zone and the RSI shows signs of cooling off.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-BE">
+  <h2>
+    <span class="ticker">BE</span>
+    <span class="company">B.E. LTD. (~$287.97)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="BE_1D_20260429_1626_annotated.png" alt="BE chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$287.97 | <strong>Entry Zone:</strong> <span class="entry-zone">$200–220</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The stock is trading within an upward-sloping channel, indicated by two diagonal trendlines.</li><li>The RSI (purple line) has recently crossed above the orange line and is approaching overbought territory (above 70).</li><li>There are multiple 'Buy' signals visible on the chart, suggesting bullish momentum.</li><li>The recent price action shows a strong upward move, breaking out of a consolidation pattern.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>The company has experienced significant price appreciation over the past year, as indicated by the '+61.60 (+27.21%)' figure.</li><li>The current price is near the upper boundary of the identified trend channel.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> The stock has recently moved up significantly and is approaching the upper boundary of its trend channel. A pullback to the lower boundary of the channel or a consolidation around the current levels could present a better entry point.</li>
+      <li><strong>Risk:</strong> The RSI is approaching overbought levels, which could indicate a short-term pullback. The stock is also trading near the top of its trend channel, which could act as resistance.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Hold. Given the current allocation of 1.1% and the stock's strong upward momentum, holding the current position is advisable. Monitor for potential pullbacks or signs of overextension before considering any further action.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-DGRO">
+  <h2>
+    <span class="ticker">DGRO</span>
+    <span class="company">iShares Core Dividend Growth ETF (~$72.71)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="DGRO_1D_20260429_1626_annotated.png" alt="DGRO chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$72.71 | <strong>Entry Zone:</strong> <span class="entry-zone">$71.50–72.50</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI is currently around 61.94, indicating a neutral to slightly overbought condition.</li><li>The purple and orange lines of the RSI oscillator are close to crossing, with the orange line (likely a moving average) trending downwards.</li><li>There are recent 'Sell' signals appearing on the chart, suggesting potential downward momentum.</li><li>The overall trend structure shows a significant upward movement from May 2023 to April 2024, followed by a consolidation phase.</li><li>The price is currently trading near the upper boundary of the recent consolidation range.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>DGRO is an ETF focused on dividend growth stocks, which generally implies a focus on stable, established companies.</li><li>The ETF's performance is tied to the broader market and the performance of its underlying holdings.</li><li>Recent market conditions may be influencing the ETF's price action, with potential for volatility.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> The price is currently at the upper end of the identified entry zone, and recent sell signals suggest caution.</li>
+      <li><strong>Risk:</strong> The RSI is approaching overbought territory, and recent sell signals indicate potential for a short-term pullback.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Hold. Given the current price is at the upper end of the entry zone and recent sell signals, it's advisable to hold the current position rather than increasing it. A pullback to the lower end of the entry zone or a clear bullish signal would be more appropriate for adding to the position.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-GLD">
+  <h2>
+    <span class="ticker">GLD</span>
+    <span class="company">SPDR Gold Shares (~$417.41)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="GLD_1D_20260429_1626_annotated.png" alt="GLD chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$417.41 | <strong>Entry Zone:</strong> <span class="entry-zone">$410–420</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI oscillator shows the purple line crossing below the orange line, indicating a potential bearish momentum.</li><li>There are recent 'Sell' signals appearing on the chart, suggesting a downward trend.</li><li>The price has recently pulled back from a high, and the RSI is currently around 45, which is neither oversold nor overbought.</li><li>The overall trend structure shows a significant upward movement followed by a consolidation and a recent pullback.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>Gold prices are influenced by inflation expectations, interest rates, and geopolitical events.</li><li>Recent economic data and central bank policies can impact gold's safe-haven appeal.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> A buy level could be considered if the price consolidates around the 410-415 range and the RSI shows signs of turning upwards.</li>
+      <li><strong>Risk:</strong> The risk is that the current bearish momentum continues, pushing the price lower, especially if the RSI remains below the orange line.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Given the current 'Sell' signals and bearish RSI crossover, and considering the existing 2.7% allocation, it is advisable to hold the current position and wait for clearer bullish signals before considering any further buying.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-GOOG">
+  <h2>
+    <span class="ticker">GOOG</span>
+    <span class="company">Alphabet Inc. (~$347.31)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="GOOG_1D_20260429_1626_annotated.png" alt="GOOG chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$347.31 | <strong>Entry Zone:</strong> <span class="entry-zone">$340–350</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI oscillator shows the purple line crossing above the orange line, indicating a potential bullish momentum.</li><li>There are multiple 'Buy' signals visible on the chart, suggesting upward price movement.</li><li>A diagonal trendline is present, indicating an uptrend.</li><li>The current price is near the upper boundary of the identified entry zone.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>Alphabet (GOOG) has shown strong performance in recent quarters, driven by its advertising and cloud segments.</li><li>The company continues to invest heavily in AI and other growth initiatives, which could drive future revenue.</li><li>However, regulatory scrutiny and competition remain potential headwinds.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> The current price of ~$347.31 is within the identified entry zone of 340-350.</li>
+      <li><strong>Risk:</strong> The RSI is approaching overbought territory, which could signal a short-term pullback. The overall market sentiment also plays a role.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Hold current position. Given the current price is within the entry zone and technical indicators are showing bullish signs, holding the existing 4.5% allocation is recommended. Monitor for potential overbought conditions and market shifts.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-HIMS">
+  <h2>
+    <span class="ticker">HIMS</span>
+    <span class="company">Hims & Hers Health, Inc. (~$26.33)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="HIMS_1D_20260429_1626_annotated.png" alt="HIMS chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$26.33 | <strong>Entry Zone:</strong> <span class="entry-zone">$20–25</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI oscillator shows the purple line crossing below the orange line, indicating a potential bearish momentum.</li><li>There are multiple 'Sell' signals appearing on the chart, reinforcing the bearish sentiment.</li><li>A downward sloping trendline is visible, suggesting a bearish trend.</li><li>The price has recently bounced off a low point, but is still below the downward trendline.</li><li>The current price of ~$26.33 is above the identified entry zone.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>HIMS has experienced significant price declines over the past year, indicating potential underlying business challenges or market sentiment shifts.</li><li>The company operates in the telehealth and wellness sector, which has seen increased competition and evolving regulatory landscapes.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> The price is currently above the identified buy zone of 20-25. A pullback to this zone would present a more attractive entry point.</li>
+      <li><strong>Risk:</strong> The stock is in a downtrend with bearish technical indicators. The telehealth sector can be volatile.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Hold. Given the current price is above the entry zone and the bearish technical signals, it is advisable to hold the current position and wait for a more favorable entry point or a confirmed trend reversal before considering buying more.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-IREN">
+  <h2>
+    <span class="ticker">IREN</span>
+    <span class="company">Integral Real Estate NNN REIT, Inc. (~$42.86)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="IREN_1D_20260429_1626_annotated.png" alt="IREN chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$42.86 | <strong>Entry Zone:</strong> <span class="entry-zone">$35–40</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The price has been consolidating within a descending channel, indicated by the yellow trendlines.</li><li>The RSI (purple line) has recently crossed below its orange moving average, suggesting a potential bearish momentum.</li><li>There are multiple 'Sell' signals appearing on the chart, reinforcing the bearish sentiment.</li><li>The price is currently trading near the lower boundary of the descending channel, which could act as a support level.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>IREN (Integral Real Estate NNN REIT, Inc.) is a real estate investment trust.</li><li>REITs can be sensitive to interest rate changes and economic downturns, which may impact their performance.</li><li>Further research into IREN's specific financial health, occupancy rates, and dividend history is recommended.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> The current price is near the lower bound of the descending channel, which could be a potential entry point if the trend reverses.</li>
+      <li><strong>Risk:</strong> The descending channel and recent sell signals indicate a bearish trend, posing a risk of further price decline.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Given the current bearish technicals and the small portfolio allocation, consider holding the current position. A further decline towards the lower trendline could present a buying opportunity if fundamental analysis supports it, but caution is advised due to the prevailing trend.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-LLY">
+  <h2>
+    <span class="ticker">LLY</span>
+    <span class="company">Eli Lilly and Company (~$851.21)</span>
+    <span class="tag tag-wait">WAIT</span>
+  </h2>
+  <img class="chart-img" src="LLY_1D_20260429_1626_annotated.png" alt="LLY chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$851.21 | <strong>Entry Zone:</strong> <span class="entry-zone">$800–825</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The purple RSI line has crossed below the orange line, indicating a potential bearish momentum.</li><li>There are multiple 'Sell' signals visible on the chart, reinforcing the bearish sentiment.</li><li>The price has been in a downtrend since December 2025, with recent 'Sell' signals appearing near the current price range.</li><li>The RSI is currently below 40, suggesting oversold conditions are approaching, but not yet reached.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>LLY has experienced significant growth in recent years, driven by strong drug pipelines and sales.</li><li>The company faces ongoing competition and regulatory scrutiny common in the pharmaceutical industry.</li><li>Recent price action suggests a temporary pullback after a strong upward trend, but the long-term outlook remains positive due to its innovative products.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> A buy level could be considered around the 800-825 range, where the price has found support in the past and the RSI may reach oversold territory.</li>
+      <li><strong>Risk:</strong> The immediate risk is further downside if the bearish momentum continues, potentially breaking below the 800 level.</li>
+      <li><strong>Action:</strong> <span class="action-wait">Hold. Given the current 0.0% allocation and the bearish technical signals, it is advisable to wait for a clearer buy signal or a confirmed bounce from a support level before considering an entry.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-NVDA">
+  <h2>
+    <span class="ticker">NVDA</span>
+    <span class="company">NVIDIA Corporation (~$209.25)</span>
+    <span class="tag tag-risky">HIGH RISK</span>
+  </h2>
+  <img class="chart-img" src="NVDA_1D_20260429_1626_annotated.png" alt="NVDA chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$209.25 | <strong>Entry Zone:</strong> <span class="entry-zone">$175–190</span></p>
+  <h3>Technicals</h3>
+  <ul><li>Price has recently broken out of a long-term consolidation wedge/triangle pattern defined by the yellow trendlines.</li><li>RSI is currently at 71.18, indicating the stock is in overbought territory and may be due for a short-term cooling period.</li><li>A 'Buy' signal was triggered near the $175 breakout level, followed by a sharp vertical move.</li><li>The purple RSI line is currently above the orange signal line, confirming strong upward momentum but increasing the risk of a reversal.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>Unprecedented demand for AI-capable GPUs and data center hardware continues to drive revenue growth.</li><li>High valuation multiples (P/E) make the stock sensitive to any earnings misses or macro-economic shifts.</li><li>Dominant market position in the semiconductor industry with strong pricing power.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> Wait for a retracement to the $185-$190 area to retest the previous breakout resistance as support.</li>
+      <li><strong>Risk:</strong> Short-term price exhaustion following a parabolic move; high volatility and potential for a sharp correction if RSI diverges.</li>
+      <li><strong>Action:</strong> <span class="action-risky">Hold the current 1.3% allocation. Avoid adding new capital at the current $209.25 price point due to overbought conditions. Maintain position to capture further upside but wait for a pullback to increase exposure.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-SLV">
+  <h2>
+    <span class="ticker">SLV</span>
+    <span class="company">iShares Silver Trust (~$64.84)</span>
+    <span class="tag tag-avoid">NOT YET</span>
+  </h2>
+  <img class="chart-img" src="SLV_1D_20260429_1626_annotated.png" alt="SLV chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$64.84 | <strong>Entry Zone:</strong> <span class="entry-zone">$52.00–60.00</span></p>
+  <h3>Technicals</h3>
+  <ul><li>Price has entered a significant correction phase after a parabolic move to $112.</li><li>The RSI purple line is currently below the orange signal line and trending downward, indicating bearish momentum.</li><li>The steep upward trendline has been broken, and price is currently trading below the most recent 'Buy' signal level.</li><li>A long-term diagonal support trendline sits significantly lower, currently around the $52 mark.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>Silver is highly sensitive to US Dollar strength and real interest rate fluctuations.</li><li>Industrial demand for silver in green energy (solar) remains a long-term bullish driver despite short-term price volatility.</li><li>The recent sharp decline suggests a cooling of speculative fervor seen earlier in the year.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> Wait for a bullish RSI crossover or a confirmed bounce off the primary long-term trendline near $52.</li>
+      <li><strong>Risk:</strong> High volatility following a parabolic blow-off top; risk of further downside to mean-reversion levels.</li>
+      <li><strong>Action:</strong> <span class="action-avoid">Hold the current 2.5% allocation. Do not increase the position yet, as technical indicators (RSI and price structure) have not confirmed a bottom or a reversal.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-SOFI">
+  <h2>
+    <span class="ticker">SOFI</span>
+    <span class="company">SoFi Technologies, Inc. (~$15.53)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="SOFI_1D_20260429_1626_annotated.png" alt="SOFI chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$15.53 | <strong>Entry Zone:</strong> <span class="entry-zone">$15.00–16.00</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI oscillator shows the purple line crossing below the orange line, indicating a potential bearish momentum.</li><li>There are recent 'Sell' signals appearing on the chart, suggesting a downward trend.</li><li>The price has recently crossed below a diagonal trendline that previously supported its upward movement.</li><li>The current price is near the 15.53 mark, which is close to the lower bound of the identified entry zone.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>SoFi has been experiencing significant volatility, with recent price drops.</li><li>The company's financial performance and future outlook are key factors to consider for long-term investment.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> The current price is around 15.53, which is within the identified entry zone.</li>
+      <li><strong>Risk:</strong> The recent bearish signals and trendline break suggest potential for further downside.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Given the current allocation of 1.8% and the bearish technical signals, it is advisable to hold the current position and monitor for signs of a trend reversal before considering any further purchases.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-STX">
+  <h2>
+    <span class="ticker">STX</span>
+    <span class="company">Seagate Technology Holdings plc (~$643.3)</span>
+    <span class="tag tag-risky">HIGH RISK</span>
+  </h2>
+  <img class="chart-img" src="STX_1D_20260429_1626_annotated.png" alt="STX chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$643.3 | <strong>Entry Zone:</strong> <span class="entry-zone">$540–580</span></p>
+  <h3>Technicals</h3>
+  <ul><li>Price is in a parabolic uptrend, significantly extended from previous consolidation levels.</li><li>RSI is currently at 81.66, indicating heavily overbought conditions and potential momentum exhaustion.</li><li>Recent price action shows a vertical move with large green candles, increasing the risk of a sharp mean-reversion pullback.</li><li>The purple RSI line is well above the orange signal line, confirming strong but potentially unsustainable momentum.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>Seagate is benefiting from the surge in AI-driven demand for high-capacity mass storage.</li><li>Market sentiment is bullish on the cyclical recovery of the HDD industry and data center infrastructure spending.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> Wait for a pullback to the $560 support level or a consolidation phase to reset the RSI.</li>
+      <li><strong>Risk:</strong> High risk of a 'blow-off top' or a rapid correction following the current vertical price trajectory.</li>
+      <li><strong>Action:</strong> <span class="action-risky">Hold current 3.0% allocation. Do not add more shares at these levels due to the extreme extension. Consider setting a trailing stop-loss to protect gains if a 'Sell' signal appears or RSI begins to trend downward.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-TSLA">
+  <h2>
+    <span class="ticker">TSLA</span>
+    <span class="company">Tesla, Inc. (~$372.8)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="TSLA_1D_20260429_1626_annotated.png" alt="TSLA chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$372.8 | <strong>Entry Zone:</strong> <span class="entry-zone">$360–375</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI oscillator shows the purple line crossing below the orange line, indicating a potential bearish momentum.</li><li>There are multiple 'Sell' signals appearing on the chart, suggesting downward pressure.</li><li>The price action shows a recent downtrend after a period of consolidation, with a potential bearish flag pattern forming.</li><li>The current price is near the lower bound of the identified entry zone.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>Tesla has faced increasing competition in the EV market.</li><li>Recent production and delivery numbers may influence investor sentiment.</li><li>Macroeconomic factors such as interest rates and inflation can impact growth stocks like Tesla.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> The current price of ~$372.8 is within the identified entry zone of 360-375.</li>
+      <li><strong>Risk:</strong> The RSI bearish crossover and recent 'Sell' signals suggest potential downside risk. The overall market sentiment for growth stocks is also a factor.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Given the current portfolio allocation of 1.9% and the technical indicators suggesting potential downside, it is recommended to hold the current position. Monitor for a confirmed bullish reversal signal before considering any increase in allocation.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-VEA">
+  <h2>
+    <span class="ticker">VEA</span>
+    <span class="company">Vanguard FTSE Developed Markets ETF (~$67.08)</span>
+    <span class="tag tag-wait">WAIT</span>
+  </h2>
+  <img class="chart-img" src="VEA_1D_20260429_1626_annotated.png" alt="VEA chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$67.08 | <strong>Entry Zone:</strong> <span class="entry-zone">$65–67</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI is currently in the mid-range, with the purple line (RSI) recently crossing below the orange line (signal line), indicating a potential short-term downtrend.</li><li>There are recent 'Sell' signals appearing on the chart, suggesting a bearish sentiment.</li><li>The overall trend structure shows a strong upward movement followed by a period of consolidation and a recent dip, but it is still above the previous lows.</li><li>The price is currently trading around the 67.08 mark, which is within the identified entry zone.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>VEA tracks an index of stocks in developed countries, excluding the US. Its performance is tied to global economic conditions and the strength of major developed economies.</li><li>Recent market volatility and geopolitical events can impact international markets, potentially affecting VEA's performance.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> The current price of ~67.08 is within the identified entry zone of 65-67. A lower buy level would be preferable for a better entry.</li>
+      <li><strong>Risk:</strong> The risk is moderate due to the current RSI crossover and sell signals, suggesting potential short-term downside. However, the overall trend remains positive.</li>
+      <li><strong>Action:</strong> <span class="action-wait">Hold. Given the current allocation of 2.5% and the mixed technical signals, holding the current position is advisable. Waiting for a clearer buy signal or a dip closer to the lower end of the entry zone before considering any further action.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-VWO">
+  <h2>
+    <span class="ticker">VWO</span>
+    <span class="company">Vanguard FTSE Emerging Markets ETF (~$58.08)</span>
+    <span class="tag tag-wait">WAIT</span>
+  </h2>
+  <img class="chart-img" src="VWO_1D_20260429_1626_annotated.png" alt="VWO chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$58.08 | <strong>Entry Zone:</strong> <span class="entry-zone">$55–57</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI is currently around 62.92, indicating it is approaching overbought territory but not yet there.</li><li>The purple RSI line has recently crossed below the orange signal line, suggesting a potential short-term downtrend.</li><li>There are recent 'Sell' signals appearing on the chart, reinforcing the idea of a potential pullback.</li><li>The overall trend structure shows a significant upward movement followed by a period of consolidation and a recent dip.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>Emerging markets can be volatile and are subject to geopolitical risks and currency fluctuations.</li><li>VWO tracks the FTSE Emerging Index, which includes companies in countries like China, India, and South Korea. Performance is tied to the economic health and growth prospects of these regions.</li><li>Interest rate hikes in developed markets can sometimes lead to capital outflows from emerging markets.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> A buy level would be closer to the 55-57 range, where the RSI is less overbought and the price has shown support in the past.</li>
+      <li><strong>Risk:</strong> The primary risks include broader market downturns, geopolitical instability in emerging markets, and currency depreciation.</li>
+      <li><strong>Action:</strong> <span class="action-wait">Hold. Given the current RSI level and recent sell signals, it's prudent to wait for a potential pullback to a more favorable entry zone before considering increasing the allocation. The current 10.4% allocation is reasonable given the risk profile of emerging markets.</span></li>
+    </ul>
+  </div>
+</section>
+<hr />
+
+<!-- TICKER -->
+<section id="section-VXUS">
+  <h2>
+    <span class="ticker">VXUS</span>
+    <span class="company">Vanguard Total International Stock ETF (~$81.23)</span>
+    <span class="tag tag-watch">NEAR ZONE</span>
+  </h2>
+  <img class="chart-img" src="VXUS_1D_20260429_1626_annotated.png" alt="VXUS chart" />
+  <a class="back-to-top" href="#">&#8663; Top</a>
+  <p><strong>Price:</strong> ~$81.23 | <strong>Entry Zone:</strong> <span class="entry-zone">$78–80</span></p>
+  <h3>Technicals</h3>
+  <ul><li>The RSI oscillator shows the purple line crossing below the orange line, indicating a potential bearish momentum.</li><li>Several 'Sell' signals are visible on the chart, suggesting downward price pressure.</li><li>The overall trend structure shows a recent pullback after a period of upward movement, with the price currently consolidating around the 81.23 mark.</li><li>The price is currently trading above the 50-day moving average (implied by the general trend of the candles) but has recently experienced a dip.</li></ul>
+  <h3>News &amp; Financials</h3>
+  <ul><li>VXUS is an ETF tracking international stocks, so its performance is influenced by global economic conditions and currency fluctuations.</li><li>Recent market sentiment may be cautious due to global inflation concerns and potential interest rate hikes, which could impact international equities.</li></ul>
+  <div class="assessment">
+    <h3>Assessment</h3>
+    <ul>
+      <li><strong>Buy level:</strong> The price is currently above the identified entry zone of 78-80. A dip back into this zone would present a more attractive buying opportunity.</li>
+      <li><strong>Risk:</strong> The risk is moderate due to the current RSI bearish crossover and recent 'Sell' signals. Global economic uncertainty also adds to the risk.</li>
+      <li><strong>Action:</strong> <span class="action-watch">Hold. Given the current allocation of 3.1% and the price being slightly above the identified entry zone, holding the current position is advisable. Monitor for a potential dip back into the 78-80 entry zone for a possible increase in allocation.</span></li>
+    </ul>
+  </div>
+</section>
+<hr /><footer>Stock Analysis Report &mdash; [Date] &mdash; [Time] &mdash; AI-generated. Not financial advice.</footer>
+<script>
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  function revealQty() {
+    document.querySelector('.port-summary').classList.add('unlocked');
+    document.querySelectorAll('.qty-cell').forEach(td => {
+      td.textContent = td.dataset.qty;
+      td.classList.add('unlocked');
+    });
+    document.querySelectorAll('.alloc-cell').forEach(td => {
+      td.textContent = td.dataset.alloc;
+      td.classList.add('unlocked');
+    });
+    const btn = document.getElementById('lockToggle');
+    btn.innerHTML = '&#x1F513;';
+    btn.title = 'Lock Qty';
+    btn.onclick = lockQty;
+  }
+  function lockQty() {
+    document.querySelector('.port-summary').classList.remove('unlocked');
+    document.querySelectorAll('.qty-cell').forEach(td => {
+      td.textContent = '***';
+      td.classList.remove('unlocked');
+    });
+    document.querySelectorAll('.alloc-cell').forEach(td => {
+      td.textContent = '***';
+      td.classList.remove('unlocked');
+    });
+    sessionStorage.removeItem('portfolioAuth');
+    const btn = document.getElementById('lockToggle');
+    btn.innerHTML = '&#x1F512;';
+    btn.title = 'Unlock Qty';
+    btn.onclick = openLockModal;
+  }
+  function openLockModal() {
+    document.getElementById('lockOverlay').classList.add('active');
+    document.getElementById('lockPassword').value = '';
+    document.getElementById('lockError').textContent = '';
+    document.getElementById('lockPassword').focus();
+  }
+  function closeLockModal() {
+    document.getElementById('lockOverlay').classList.remove('active');
+  }
+  async function unlockPortfolio() {
+    const pwd = document.getElementById('lockPassword').value;
+    const hash = await sha256(pwd);
+    if (hash === '2597632105456d5d4057bdd50afb979bb770f730ea4532796680ace80e302d04') {
+      sessionStorage.setItem('portfolioAuth', 'true');
+      closeLockModal();
+      revealQty();
+    } else {
+      document.getElementById('lockError').textContent = 'Incorrect password';
+      document.getElementById('lockPassword').value = '';
+      document.getElementById('lockPassword').focus();
+    }
+  }
+  document.getElementById('lockPassword').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') unlockPortfolio();
+  });
+  document.getElementById('lockOverlay').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('lockOverlay')) closeLockModal();
+  });
+  if (sessionStorage.getItem('portfolioAuth')) {
+    revealQty();
+  }
+</script>
+</body>
+</html>
